@@ -156,6 +156,8 @@ type ConsequenceParams struct {
 	AutomaticOptionalFacetFilters *AutomaticFacetFilters               `json:"automaticOptionalFacetFilters,omitempty"`
 	// Whether [Dynamic Re-Ranking](https://www.algolia.com/doc/guides/algolia-ai/re-ranking) runs concurrently with Personalization.  Dynamic Re-Ranking isn't applied when `distinct` > 1, even if `allowReRankingOnPersonalization` is `true`.
 	AllowReRankingOnPersonalization *bool `json:"allowReRankingOnPersonalization,omitempty"`
+	// Whether to disable NeuralSearch for this search.
+	DisableNeuralSearch *bool `json:"disableNeuralSearch,omitempty"`
 }
 
 type ConsequenceParamsOption func(f *ConsequenceParams)
@@ -619,6 +621,12 @@ func WithConsequenceParamsAutomaticOptionalFacetFilters(val AutomaticFacetFilter
 func WithConsequenceParamsAllowReRankingOnPersonalization(val bool) ConsequenceParamsOption {
 	return func(f *ConsequenceParams) {
 		f.AllowReRankingOnPersonalization = &val
+	}
+}
+
+func WithConsequenceParamsDisableNeuralSearch(val bool) ConsequenceParamsOption {
+	return func(f *ConsequenceParams) {
+		f.DisableNeuralSearch = &val
 	}
 }
 
@@ -3522,6 +3530,43 @@ func (o *ConsequenceParams) SetAllowReRankingOnPersonalization(v bool) *Conseque
 	return o
 }
 
+// GetDisableNeuralSearch returns the DisableNeuralSearch field value if set, zero value otherwise.
+func (o *ConsequenceParams) GetDisableNeuralSearch() bool {
+	if o == nil || o.DisableNeuralSearch == nil {
+		var ret bool
+
+		return ret
+	}
+
+	return *o.DisableNeuralSearch
+}
+
+// GetDisableNeuralSearchOk returns a tuple with the DisableNeuralSearch field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ConsequenceParams) GetDisableNeuralSearchOk() (*bool, bool) {
+	if o == nil || o.DisableNeuralSearch == nil {
+		return nil, false
+	}
+
+	return o.DisableNeuralSearch, true
+}
+
+// HasDisableNeuralSearch returns a boolean if a field has been set.
+func (o *ConsequenceParams) HasDisableNeuralSearch() bool {
+	if o != nil && o.DisableNeuralSearch != nil {
+		return true
+	}
+
+	return false
+}
+
+// SetDisableNeuralSearch gets a reference to the given bool and assigns it to the DisableNeuralSearch field.
+func (o *ConsequenceParams) SetDisableNeuralSearch(v bool) *ConsequenceParams {
+	o.DisableNeuralSearch = &v
+
+	return o
+}
+
 func (o ConsequenceParams) MarshalJSON() ([]byte, error) {
 	toSerialize := map[string]any{}
 	if o.SimilarQuery != nil {
@@ -3832,6 +3877,10 @@ func (o ConsequenceParams) MarshalJSON() ([]byte, error) {
 		toSerialize["allowReRankingOnPersonalization"] = o.AllowReRankingOnPersonalization
 	}
 
+	if o.DisableNeuralSearch != nil {
+		toSerialize["disableNeuralSearch"] = o.DisableNeuralSearch
+	}
+
 	serialized, err := json.Marshal(toSerialize)
 	if err != nil {
 		return nil, fmt.Errorf("failed to marshal ConsequenceParams: %w", err)
@@ -3919,6 +3968,7 @@ func (o ConsequenceParams) String() string {
 	out += fmt.Sprintf("  automaticFacetFilters=%v\n", o.AutomaticFacetFilters)
 	out += fmt.Sprintf("  automaticOptionalFacetFilters=%v\n", o.AutomaticOptionalFacetFilters)
 	out += fmt.Sprintf("  allowReRankingOnPersonalization=%v\n", o.AllowReRankingOnPersonalization)
+	out += fmt.Sprintf("  disableNeuralSearch=%v\n", o.DisableNeuralSearch)
 
 	return fmt.Sprintf("ConsequenceParams {\n%s}", out)
 }
@@ -4025,6 +4075,7 @@ var ConsequenceParamsFieldDescriptions = map[string]string{ //nolint:gosec // sp
 	"automaticFacetFilters":                   "Filter to be applied to the search.\n\nYou can use this to respond to search queries that match a facet value.\nFor example, if users search for \"comedy\", which matches a facet value of the \"genre\" facet,\nyou can filter the results to show the top-ranked comedy movies.\n",
 	"automaticOptionalFacetFilters":           "Filter to be applied to the search.\n\nYou can use this to respond to search queries that match a facet value.\nFor example, if users search for \"comedy\", which matches a facet value of the \"genre\" facet,\nyou can filter the results to show the top-ranked comedy movies.\n",
 	"allowReRankingOnPersonalization":         "Whether [Dynamic Re-Ranking](https://www.algolia.com/doc/guides/algolia-ai/re-ranking) runs concurrently with Personalization.\n\nDynamic Re-Ranking isn't applied when `distinct` > 1, even if `allowReRankingOnPersonalization` is `true`.\n",
+	"disableNeuralSearch":                     "Whether to disable NeuralSearch for this search.",
 }
 
 // FieldDescription returns the spec description for a field by its JSON name, or an empty string if the field has no description.

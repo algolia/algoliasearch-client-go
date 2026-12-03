@@ -155,6 +155,8 @@ type SearchParamsObject struct {
 	ReRankingApplyFilter utils.Nullable[ReRankingApplyFilter] `json:"reRankingApplyFilter,omitempty"`
 	// Whether [Dynamic Re-Ranking](https://www.algolia.com/doc/guides/algolia-ai/re-ranking) runs concurrently with Personalization.  Dynamic Re-Ranking isn't applied when `distinct` > 1, even if `allowReRankingOnPersonalization` is `true`.
 	AllowReRankingOnPersonalization *bool `json:"allowReRankingOnPersonalization,omitempty"`
+	// Whether to disable NeuralSearch for this search.
+	DisableNeuralSearch *bool `json:"disableNeuralSearch,omitempty"`
 }
 
 type SearchParamsObjectOption func(f *SearchParamsObject)
@@ -606,6 +608,12 @@ func WithSearchParamsObjectReRankingApplyFilter(val utils.Nullable[ReRankingAppl
 func WithSearchParamsObjectAllowReRankingOnPersonalization(val bool) SearchParamsObjectOption {
 	return func(f *SearchParamsObject) {
 		f.AllowReRankingOnPersonalization = &val
+	}
+}
+
+func WithSearchParamsObjectDisableNeuralSearch(val bool) SearchParamsObjectOption {
+	return func(f *SearchParamsObject) {
+		f.DisableNeuralSearch = &val
 	}
 }
 
@@ -3435,6 +3443,43 @@ func (o *SearchParamsObject) SetAllowReRankingOnPersonalization(v bool) *SearchP
 	return o
 }
 
+// GetDisableNeuralSearch returns the DisableNeuralSearch field value if set, zero value otherwise.
+func (o *SearchParamsObject) GetDisableNeuralSearch() bool {
+	if o == nil || o.DisableNeuralSearch == nil {
+		var ret bool
+
+		return ret
+	}
+
+	return *o.DisableNeuralSearch
+}
+
+// GetDisableNeuralSearchOk returns a tuple with the DisableNeuralSearch field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *SearchParamsObject) GetDisableNeuralSearchOk() (*bool, bool) {
+	if o == nil || o.DisableNeuralSearch == nil {
+		return nil, false
+	}
+
+	return o.DisableNeuralSearch, true
+}
+
+// HasDisableNeuralSearch returns a boolean if a field has been set.
+func (o *SearchParamsObject) HasDisableNeuralSearch() bool {
+	if o != nil && o.DisableNeuralSearch != nil {
+		return true
+	}
+
+	return false
+}
+
+// SetDisableNeuralSearch gets a reference to the given bool and assigns it to the DisableNeuralSearch field.
+func (o *SearchParamsObject) SetDisableNeuralSearch(v bool) *SearchParamsObject {
+	o.DisableNeuralSearch = &v
+
+	return o
+}
+
 func (o SearchParamsObject) MarshalJSON() ([]byte, error) {
 	toSerialize := map[string]any{}
 	if o.Query != nil {
@@ -3737,6 +3782,10 @@ func (o SearchParamsObject) MarshalJSON() ([]byte, error) {
 		toSerialize["allowReRankingOnPersonalization"] = o.AllowReRankingOnPersonalization
 	}
 
+	if o.DisableNeuralSearch != nil {
+		toSerialize["disableNeuralSearch"] = o.DisableNeuralSearch
+	}
+
 	serialized, err := json.Marshal(toSerialize)
 	if err != nil {
 		return nil, fmt.Errorf("failed to marshal SearchParamsObject: %w", err)
@@ -3822,6 +3871,7 @@ func (o SearchParamsObject) String() string {
 	out += fmt.Sprintf("  enableReRanking=%v\n", o.EnableReRanking)
 	out += fmt.Sprintf("  reRankingApplyFilter=%v\n", o.ReRankingApplyFilter)
 	out += fmt.Sprintf("  allowReRankingOnPersonalization=%v\n", o.AllowReRankingOnPersonalization)
+	out += fmt.Sprintf("  disableNeuralSearch=%v\n", o.DisableNeuralSearch)
 
 	return fmt.Sprintf("SearchParamsObject {\n%s}", out)
 }
@@ -3926,6 +3976,7 @@ var SearchParamsObjectFieldDescriptions = map[string]string{ //nolint:gosec // s
 	"enableReRanking":                         "Whether this search will use [Dynamic Re-Ranking](https://www.algolia.com/doc/guides/algolia-ai/re-ranking).\nThis setting only has an effect if you activated Dynamic Re-Ranking for this index in the Algolia dashboard.\n",
 	"reRankingApplyFilter":                    "Restrict [Dynamic Re-Ranking](https://www.algolia.com/doc/guides/algolia-ai/re-ranking) to records that match these filters.\n",
 	"allowReRankingOnPersonalization":         "Whether [Dynamic Re-Ranking](https://www.algolia.com/doc/guides/algolia-ai/re-ranking) runs concurrently with Personalization.\n\nDynamic Re-Ranking isn't applied when `distinct` > 1, even if `allowReRankingOnPersonalization` is `true`.\n",
+	"disableNeuralSearch":                     "Whether to disable NeuralSearch for this search.",
 }
 
 // FieldDescription returns the spec description for a field by its JSON name, or an empty string if the field has no description.
