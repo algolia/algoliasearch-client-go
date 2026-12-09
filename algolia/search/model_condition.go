@@ -20,6 +20,9 @@ type Condition struct {
 	// Filters that trigger the rule.  You can add filters using the syntax `facet:value` so that the rule is triggered, when the specific filter is selected. You can use `filters` on its own or combine it with the `pattern` parameter. You can't combine multiple filters with `OR` and you can't use numeric filters.
 	// Example: genre:comedy
 	Filters *string `json:"filters,omitempty"`
+	// Rule contexts that stop the condition from matching.  If the search's `ruleContexts` include one of these values, the condition doesn't match, even if `context` matches. Requires `context`.
+	// Example: ["womens_sale"]
+	ExcludeContexts []string `json:"excludeContexts,omitempty"`
 }
 
 type ConditionOption func(f *Condition)
@@ -51,6 +54,12 @@ func WithConditionContext(val string) ConditionOption {
 func WithConditionFilters(val string) ConditionOption {
 	return func(f *Condition) {
 		f.Filters = &val
+	}
+}
+
+func WithConditionExcludeContexts(val []string) ConditionOption {
+	return func(f *Condition) {
+		f.ExcludeContexts = val
 	}
 }
 
@@ -257,6 +266,43 @@ func (o *Condition) SetFilters(v string) *Condition {
 	return o
 }
 
+// GetExcludeContexts returns the ExcludeContexts field value if set, zero value otherwise.
+func (o *Condition) GetExcludeContexts() []string {
+	if o == nil || o.ExcludeContexts == nil {
+		var ret []string
+
+		return ret
+	}
+
+	return o.ExcludeContexts
+}
+
+// GetExcludeContextsOk returns a tuple with the ExcludeContexts field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *Condition) GetExcludeContextsOk() ([]string, bool) {
+	if o == nil || o.ExcludeContexts == nil {
+		return nil, false
+	}
+
+	return o.ExcludeContexts, true
+}
+
+// HasExcludeContexts returns a boolean if a field has been set.
+func (o *Condition) HasExcludeContexts() bool {
+	if o != nil && o.ExcludeContexts != nil {
+		return true
+	}
+
+	return false
+}
+
+// SetExcludeContexts gets a reference to the given []string and assigns it to the ExcludeContexts field.
+func (o *Condition) SetExcludeContexts(v []string) *Condition {
+	o.ExcludeContexts = v
+
+	return o
+}
+
 func (o Condition) MarshalJSON() ([]byte, error) {
 	toSerialize := map[string]any{}
 	if o.Pattern != nil {
@@ -279,6 +325,10 @@ func (o Condition) MarshalJSON() ([]byte, error) {
 		toSerialize["filters"] = o.Filters
 	}
 
+	if o.ExcludeContexts != nil {
+		toSerialize["excludeContexts"] = o.ExcludeContexts
+	}
+
 	serialized, err := json.Marshal(toSerialize)
 	if err != nil {
 		return nil, fmt.Errorf("failed to marshal Condition: %w", err)
@@ -294,15 +344,17 @@ func (o Condition) String() string {
 	out += fmt.Sprintf("  alternatives=%v\n", o.Alternatives)
 	out += fmt.Sprintf("  context=%v\n", o.Context)
 	out += fmt.Sprintf("  filters=%v\n", o.Filters)
+	out += fmt.Sprintf("  excludeContexts=%v\n", o.ExcludeContexts)
 
 	return fmt.Sprintf("Condition {\n%s}", out)
 }
 
 // ConditionFieldExamples maps each field (by its JSON name) to its spec example value.
 var ConditionFieldExamples = map[string]string{
-	"pattern": "{facet:genre}",
-	"context": "mobile",
-	"filters": "genre:comedy",
+	"pattern":         "{facet:genre}",
+	"context":         "mobile",
+	"filters":         "genre:comedy",
+	"excludeContexts": "[\"womens_sale\"]",
 }
 
 // FieldExample returns the spec example for a field by its JSON name, or an empty string if the field has no example.
@@ -312,11 +364,12 @@ func (o Condition) FieldExample(field string) string {
 
 // ConditionFieldDescriptions maps each field (by its JSON name) to its spec description, useful for displaying help for a field.
 var ConditionFieldDescriptions = map[string]string{
-	"pattern":      "Query pattern that triggers the rule.\n\nYou can use either a literal string, or a special pattern `{facet:ATTRIBUTE}`, where `ATTRIBUTE` is a facet name.\nThe rule is triggered if the query matches the literal string or a value of the specified facet.\nFor example, with `pattern: {facet:genre}`, the rule is triggered when users search for a genre, such as \"comedy\".\n",
-	"anchoring":    "Which part of the search query the pattern should match:\n\n- `startsWith`. The pattern must match the beginning of the query.\n- `endsWith`. The pattern must match the end of the query.\n- `is`. The pattern must match the query exactly.\n- `contains`. The pattern must match anywhere in the query.\n\nEmpty queries are only allowed as patterns with `anchoring: is`.\n",
-	"alternatives": "Whether the pattern should match plurals, synonyms, and typos.",
-	"context":      "An additional restriction that only triggers the rule, when the search has the same value as `ruleContexts` parameter.\nFor example, if `context: mobile`, the rule is only triggered when the search request has a matching `ruleContexts: mobile`.\nA rule context must only contain alphanumeric characters.\n",
-	"filters":      "Filters that trigger the rule.\n\nYou can add filters using the syntax `facet:value` so that the rule is triggered, when the specific filter is selected.\nYou can use `filters` on its own or combine it with the `pattern` parameter.\nYou can't combine multiple filters with `OR` and you can't use numeric filters.\n",
+	"pattern":         "Query pattern that triggers the rule.\n\nYou can use either a literal string, or a special pattern `{facet:ATTRIBUTE}`, where `ATTRIBUTE` is a facet name.\nThe rule is triggered if the query matches the literal string or a value of the specified facet.\nFor example, with `pattern: {facet:genre}`, the rule is triggered when users search for a genre, such as \"comedy\".\n",
+	"anchoring":       "Which part of the search query the pattern should match:\n\n- `startsWith`. The pattern must match the beginning of the query.\n- `endsWith`. The pattern must match the end of the query.\n- `is`. The pattern must match the query exactly.\n- `contains`. The pattern must match anywhere in the query.\n\nEmpty queries are only allowed as patterns with `anchoring: is`.\n",
+	"alternatives":    "Whether the pattern should match plurals, synonyms, and typos.",
+	"context":         "An additional restriction that only triggers the rule, when the search has the same value as `ruleContexts` parameter.\nFor example, if `context: mobile`, the rule is only triggered when the search request has a matching `ruleContexts: mobile`.\nA rule context must only contain alphanumeric characters.\n",
+	"filters":         "Filters that trigger the rule.\n\nYou can add filters using the syntax `facet:value` so that the rule is triggered, when the specific filter is selected.\nYou can use `filters` on its own or combine it with the `pattern` parameter.\nYou can't combine multiple filters with `OR` and you can't use numeric filters.\n",
+	"excludeContexts": "Rule contexts that stop the condition from matching.\n\nIf the search's `ruleContexts` include one of these values, the condition doesn't match, even if `context` matches.\nRequires `context`.\n",
 }
 
 // FieldDescription returns the spec description for a field by its JSON name, or an empty string if the field has no description.
