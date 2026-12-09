@@ -9,9 +9,11 @@ import (
 // CompositionRunSearchResponse struct for CompositionRunSearchResponse.
 type CompositionRunSearchResponse struct {
 	// The objectID of the composition which generated this result set.
-	ObjectID             string                       `json:"objectID"`
-	AppliedRules         []CompositionRunAppliedRules `json:"appliedRules,omitempty"`
-	AdditionalProperties map[string]any               `json:"-"`
+	ObjectID     string                       `json:"objectID"`
+	AppliedRules []CompositionRunAppliedRules `json:"appliedRules,omitempty"`
+	// Number of inner queries from the composition run that contributed to billing. It is not the direct amount of search requests billed but is used to calculate that value.
+	NbInnerQueries       *int32         `json:"nbInnerQueries,omitempty"`
+	AdditionalProperties map[string]any `json:"-"`
 }
 
 type CompositionRunSearchResponseOption func(f *CompositionRunSearchResponse)
@@ -19,6 +21,12 @@ type CompositionRunSearchResponseOption func(f *CompositionRunSearchResponse)
 func WithCompositionRunSearchResponseAppliedRules(val []CompositionRunAppliedRules) CompositionRunSearchResponseOption {
 	return func(f *CompositionRunSearchResponse) {
 		f.AppliedRules = val
+	}
+}
+
+func WithCompositionRunSearchResponseNbInnerQueries(val int32) CompositionRunSearchResponseOption {
+	return func(f *CompositionRunSearchResponse) {
+		f.NbInnerQueries = &val
 	}
 }
 
@@ -107,6 +115,43 @@ func (o *CompositionRunSearchResponse) SetAppliedRules(v []CompositionRunApplied
 	return o
 }
 
+// GetNbInnerQueries returns the NbInnerQueries field value if set, zero value otherwise.
+func (o *CompositionRunSearchResponse) GetNbInnerQueries() int32 {
+	if o == nil || o.NbInnerQueries == nil {
+		var ret int32
+
+		return ret
+	}
+
+	return *o.NbInnerQueries
+}
+
+// GetNbInnerQueriesOk returns a tuple with the NbInnerQueries field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CompositionRunSearchResponse) GetNbInnerQueriesOk() (*int32, bool) {
+	if o == nil || o.NbInnerQueries == nil {
+		return nil, false
+	}
+
+	return o.NbInnerQueries, true
+}
+
+// HasNbInnerQueries returns a boolean if a field has been set.
+func (o *CompositionRunSearchResponse) HasNbInnerQueries() bool {
+	if o != nil && o.NbInnerQueries != nil {
+		return true
+	}
+
+	return false
+}
+
+// SetNbInnerQueries gets a reference to the given int32 and assigns it to the NbInnerQueries field.
+func (o *CompositionRunSearchResponse) SetNbInnerQueries(v int32) *CompositionRunSearchResponse {
+	o.NbInnerQueries = &v
+
+	return o
+}
+
 func (o *CompositionRunSearchResponse) SetAdditionalProperty(key string, value any) *CompositionRunSearchResponse {
 	if o.AdditionalProperties == nil {
 		o.AdditionalProperties = make(map[string]any)
@@ -123,6 +168,10 @@ func (o CompositionRunSearchResponse) MarshalJSON() ([]byte, error) {
 	toSerialize["objectID"] = o.ObjectID
 	if o.AppliedRules != nil {
 		toSerialize["appliedRules"] = o.AppliedRules
+	}
+
+	if o.NbInnerQueries != nil {
+		toSerialize["nbInnerQueries"] = o.NbInnerQueries
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -162,6 +211,15 @@ func (o *CompositionRunSearchResponse) UnmarshalJSON(bytes []byte) error {
 		delete(raw, "appliedRules")
 	}
 
+	if v, ok := raw["nbInnerQueries"]; ok {
+		err := json.Unmarshal(v, &o.NbInnerQueries)
+		if err != nil {
+			return fmt.Errorf("failed to unmarshal field nbInnerQueries of CompositionRunSearchResponse: %w", err)
+		}
+
+		delete(raw, "nbInnerQueries")
+	}
+
 	o.AdditionalProperties = make(map[string]any)
 
 	for key, val := range raw {
@@ -180,8 +238,9 @@ func (o *CompositionRunSearchResponse) UnmarshalJSON(bytes []byte) error {
 func (o CompositionRunSearchResponse) String() string {
 	out := ""
 	out += fmt.Sprintf("  objectID=%v\n", o.ObjectID)
-
 	out += fmt.Sprintf("  appliedRules=%v\n", o.AppliedRules)
+
+	out += fmt.Sprintf("  nbInnerQueries=%v\n", o.NbInnerQueries)
 	for key, value := range o.AdditionalProperties {
 		out += fmt.Sprintf("  %s=%v\n", key, value)
 	}
@@ -191,7 +250,8 @@ func (o CompositionRunSearchResponse) String() string {
 
 // CompositionRunSearchResponseFieldDescriptions maps each field (by its JSON name) to its spec description, useful for displaying help for a field.
 var CompositionRunSearchResponseFieldDescriptions = map[string]string{
-	"objectID": "The objectID of the composition which generated this result set.",
+	"objectID":       "The objectID of the composition which generated this result set.",
+	"nbInnerQueries": "Number of inner queries from the composition run that contributed to billing.\nIt is not the direct amount of search requests billed but is used to calculate that value.\n",
 }
 
 // FieldDescription returns the spec description for a field by its JSON name, or an empty string if the field has no description.

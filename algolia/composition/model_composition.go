@@ -20,7 +20,8 @@ type Composition struct {
 	Behavior    CompositionBehavior `json:"behavior"`
 	// A mapping of sorting labels to the indices (or replicas) that implement those sorting rules. When the composition is run, the API ignores a sorting index that is unrelated to the targeted indices. The response reports it in the `errors` field. Each key is the label your frontend sends at runtime (for example, \"Price (asc)\"), and each value is the name of the index that should be queried when that label is selected.  When a request includes a \"sortBy\" parameter, the platform looks up the corresponding index in this mapping and uses it to execute the query. The main targeted index is replaced with the sorting strategy index it is mapped to.  Up to 20 sorting strategies can be defined.
 	// Example: {"Price (asc)":"products-low-to-high","Price (desc)":"products-high-to-low"}
-	SortingStrategy *map[string]string `json:"sortingStrategy,omitempty"`
+	SortingStrategy *map[string]string   `json:"sortingStrategy,omitempty"`
+	Metadata        *CompositionMetadata `json:"_metadata,omitempty"`
 }
 
 type CompositionOption func(f *Composition)
@@ -34,6 +35,12 @@ func WithCompositionDescription(val string) CompositionOption {
 func WithCompositionSortingStrategy(val map[string]string) CompositionOption {
 	return func(f *Composition) {
 		f.SortingStrategy = &val
+	}
+}
+
+func WithCompositionMetadata(val CompositionMetadata) CompositionOption {
+	return func(f *Composition) {
+		f.Metadata = &val
 	}
 }
 
@@ -217,6 +224,43 @@ func (o *Composition) SetSortingStrategy(v map[string]string) *Composition {
 	return o
 }
 
+// GetMetadata returns the Metadata field value if set, zero value otherwise.
+func (o *Composition) GetMetadata() CompositionMetadata {
+	if o == nil || o.Metadata == nil {
+		var ret CompositionMetadata
+
+		return ret
+	}
+
+	return *o.Metadata
+}
+
+// GetMetadataOk returns a tuple with the Metadata field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *Composition) GetMetadataOk() (*CompositionMetadata, bool) {
+	if o == nil || o.Metadata == nil {
+		return nil, false
+	}
+
+	return o.Metadata, true
+}
+
+// HasMetadata returns a boolean if a field has been set.
+func (o *Composition) HasMetadata() bool {
+	if o != nil && o.Metadata != nil {
+		return true
+	}
+
+	return false
+}
+
+// SetMetadata gets a reference to the given CompositionMetadata and assigns it to the Metadata field.
+func (o *Composition) SetMetadata(v *CompositionMetadata) *Composition {
+	o.Metadata = v
+
+	return o
+}
+
 func (o Composition) MarshalJSON() ([]byte, error) {
 	toSerialize := map[string]any{}
 	toSerialize["objectID"] = o.ObjectID
@@ -229,6 +273,10 @@ func (o Composition) MarshalJSON() ([]byte, error) {
 	toSerialize["behavior"] = o.Behavior
 	if o.SortingStrategy != nil {
 		toSerialize["sortingStrategy"] = o.SortingStrategy
+	}
+
+	if o.Metadata != nil {
+		toSerialize["_metadata"] = o.Metadata
 	}
 
 	serialized, err := json.Marshal(toSerialize)
@@ -246,6 +294,7 @@ func (o Composition) String() string {
 	out += fmt.Sprintf("  description=%v\n", o.Description)
 	out += fmt.Sprintf("  behavior=%v\n", o.Behavior)
 	out += fmt.Sprintf("  sortingStrategy=%v\n", o.SortingStrategy)
+	out += fmt.Sprintf("  _metadata=%v\n", o.Metadata)
 
 	return fmt.Sprintf("Composition {\n%s}", out)
 }
@@ -270,6 +319,7 @@ var CompositionFieldDescriptions = map[string]string{
 	"description":     "Composition description.",
 	"behavior":        "An object containing either an `injection` or `multifeed` behavior schema, but not both.",
 	"sortingStrategy": "A mapping of sorting labels to the indices (or replicas) that implement those sorting rules. When the composition is run, the API ignores a sorting index that is unrelated to the targeted indices. The response reports it in the `errors` field.\nEach key is the label your frontend sends at runtime (for example, \"Price (asc)\"), and each value is the name of the index that should be queried when that label is selected.\n\nWhen a request includes a \"sortBy\" parameter, the platform looks up the corresponding index in this mapping and uses it to execute the query. The main targeted index is replaced\nwith the sorting strategy index it is mapped to.\n\nUp to 20 sorting strategies can be defined.\n",
+	"_metadata":       "Read-only information computed from the composition definition. Returned when retrieving or listing compositions, and ignored in write requests.",
 }
 
 // FieldDescription returns the spec description for a field by its JSON name, or an empty string if the field has no description.
