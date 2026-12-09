@@ -10,17 +10,25 @@ import (
 
 // RecommendationsRequest - struct for RecommendationsRequest.
 type RecommendationsRequest struct {
-	BoughtTogetherQuery *BoughtTogetherQuery
-	LookingSimilarQuery *LookingSimilarQuery
-	RelatedQuery        *RelatedQuery
-	TrendingFacetsQuery *TrendingFacetsQuery
-	TrendingItemsQuery  *TrendingItemsQuery
+	BoughtTogetherQuery    *BoughtTogetherQuery
+	LookingSimilarQuery    *LookingSimilarQuery
+	RecommendedForYouQuery *RecommendedForYouQuery
+	RelatedQuery           *RelatedQuery
+	TrendingFacetsQuery    *TrendingFacetsQuery
+	TrendingItemsQuery     *TrendingItemsQuery
 }
 
 // TrendingFacetsQueryAsRecommendationsRequest is a convenience function that returns TrendingFacetsQuery wrapped in RecommendationsRequest.
 func TrendingFacetsQueryAsRecommendationsRequest(v *TrendingFacetsQuery) *RecommendationsRequest {
 	return &RecommendationsRequest{
 		TrendingFacetsQuery: v,
+	}
+}
+
+// RecommendedForYouQueryAsRecommendationsRequest is a convenience function that returns RecommendedForYouQuery wrapped in RecommendationsRequest.
+func RecommendedForYouQueryAsRecommendationsRequest(v *RecommendedForYouQuery) *RecommendationsRequest {
+	return &RecommendationsRequest{
+		RecommendedForYouQuery: v,
 	}
 }
 
@@ -67,6 +75,14 @@ func (dst *RecommendationsRequest) UnmarshalJSON(data []byte) error {
 			dst.TrendingFacetsQuery = nil
 		}
 	}
+
+	if utils.HasKey(jsonDict, "queryParameters") {
+		// try to unmarshal data into RecommendedForYouQuery
+		err = json.Unmarshal(data, &dst.RecommendedForYouQuery)
+		if err != nil {
+			dst.RecommendedForYouQuery = nil
+		}
+	}
 	// try to unmarshal data into BoughtTogetherQuery
 	err = json.Unmarshal(data, &dst.BoughtTogetherQuery)
 	if err != nil {
@@ -94,6 +110,10 @@ func (dst *RecommendationsRequest) UnmarshalJSON(data []byte) error {
 	}
 
 	if dst.LookingSimilarQuery != nil {
+		return nil
+	}
+
+	if dst.RecommendedForYouQuery != nil {
 		return nil
 	}
 
@@ -127,6 +147,15 @@ func (src RecommendationsRequest) MarshalJSON() ([]byte, error) {
 		serialized, err := json.Marshal(&src.LookingSimilarQuery)
 		if err != nil {
 			return nil, fmt.Errorf("failed to unmarshal one of LookingSimilarQuery of RecommendationsRequest: %w", err)
+		}
+
+		return serialized, nil
+	}
+
+	if src.RecommendedForYouQuery != nil {
+		serialized, err := json.Marshal(&src.RecommendedForYouQuery)
+		if err != nil {
+			return nil, fmt.Errorf("failed to unmarshal one of RecommendedForYouQuery of RecommendationsRequest: %w", err)
 		}
 
 		return serialized, nil
@@ -170,6 +199,10 @@ func (obj RecommendationsRequest) GetActualInstance() any {
 
 	if obj.LookingSimilarQuery != nil {
 		return *obj.LookingSimilarQuery
+	}
+
+	if obj.RecommendedForYouQuery != nil {
+		return *obj.RecommendedForYouQuery
 	}
 
 	if obj.RelatedQuery != nil {
