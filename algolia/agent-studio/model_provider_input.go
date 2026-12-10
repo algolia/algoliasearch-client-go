@@ -8,8 +8,8 @@ import (
 	"github.com/algolia/algoliasearch-client-go/v4/algolia/utils"
 )
 
-// ProviderInputNullable - struct for ProviderInputNullable.
-type ProviderInputNullable struct {
+// ProviderInput - struct for ProviderInput.
+type ProviderInput struct {
 	AnthropicProviderInput        *AnthropicProviderInput
 	AzureOpenAIProviderInput      *AzureOpenAIProviderInput
 	BaseProviderInput             *BaseProviderInput
@@ -20,71 +20,68 @@ type ProviderInputNullable struct {
 	XAIProviderInput              *XAIProviderInput
 }
 
-// AzureOpenAIProviderInputAsProviderInputNullable is a convenience function that returns AzureOpenAIProviderInput wrapped in ProviderInputNullable.
-func AzureOpenAIProviderInputAsProviderInputNullable(v *AzureOpenAIProviderInput) *ProviderInputNullable {
-	return &ProviderInputNullable{
+// AzureOpenAIProviderInputAsProviderInput is a convenience function that returns AzureOpenAIProviderInput wrapped in ProviderInput.
+func AzureOpenAIProviderInputAsProviderInput(v *AzureOpenAIProviderInput) *ProviderInput {
+	return &ProviderInput{
 		AzureOpenAIProviderInput: v,
 	}
 }
 
-// OpenAICompatibleProviderInputAsProviderInputNullable is a convenience function that returns OpenAICompatibleProviderInput wrapped in ProviderInputNullable.
-func OpenAICompatibleProviderInputAsProviderInputNullable(v *OpenAICompatibleProviderInput) *ProviderInputNullable {
-	return &ProviderInputNullable{
+// OpenAICompatibleProviderInputAsProviderInput is a convenience function that returns OpenAICompatibleProviderInput wrapped in ProviderInput.
+func OpenAICompatibleProviderInputAsProviderInput(v *OpenAICompatibleProviderInput) *ProviderInput {
+	return &ProviderInput{
 		OpenAICompatibleProviderInput: v,
 	}
 }
 
-// OpenAIProviderInputAsProviderInputNullable is a convenience function that returns OpenAIProviderInput wrapped in ProviderInputNullable.
-func OpenAIProviderInputAsProviderInputNullable(v *OpenAIProviderInput) *ProviderInputNullable {
-	return &ProviderInputNullable{
+// OpenAIProviderInputAsProviderInput is a convenience function that returns OpenAIProviderInput wrapped in ProviderInput.
+func OpenAIProviderInputAsProviderInput(v *OpenAIProviderInput) *ProviderInput {
+	return &ProviderInput{
 		OpenAIProviderInput: v,
 	}
 }
 
-// BaseProviderInputAsProviderInputNullable is a convenience function that returns BaseProviderInput wrapped in ProviderInputNullable.
-func BaseProviderInputAsProviderInputNullable(v *BaseProviderInput) *ProviderInputNullable {
-	return &ProviderInputNullable{
+// BaseProviderInputAsProviderInput is a convenience function that returns BaseProviderInput wrapped in ProviderInput.
+func BaseProviderInputAsProviderInput(v *BaseProviderInput) *ProviderInput {
+	return &ProviderInput{
 		BaseProviderInput: v,
 	}
 }
 
-// AnthropicProviderInputAsProviderInputNullable is a convenience function that returns AnthropicProviderInput wrapped in ProviderInputNullable.
-func AnthropicProviderInputAsProviderInputNullable(v *AnthropicProviderInput) *ProviderInputNullable {
-	return &ProviderInputNullable{
+// AnthropicProviderInputAsProviderInput is a convenience function that returns AnthropicProviderInput wrapped in ProviderInput.
+func AnthropicProviderInputAsProviderInput(v *AnthropicProviderInput) *ProviderInput {
+	return &ProviderInput{
 		AnthropicProviderInput: v,
 	}
 }
 
-// XAIProviderInputAsProviderInputNullable is a convenience function that returns XAIProviderInput wrapped in ProviderInputNullable.
-func XAIProviderInputAsProviderInputNullable(v *XAIProviderInput) *ProviderInputNullable {
-	return &ProviderInputNullable{
+// XAIProviderInputAsProviderInput is a convenience function that returns XAIProviderInput wrapped in ProviderInput.
+func XAIProviderInputAsProviderInput(v *XAIProviderInput) *ProviderInput {
+	return &ProviderInput{
 		XAIProviderInput: v,
 	}
 }
 
-// MistralProviderInputAsProviderInputNullable is a convenience function that returns MistralProviderInput wrapped in ProviderInputNullable.
-func MistralProviderInputAsProviderInputNullable(v *MistralProviderInput) *ProviderInputNullable {
-	return &ProviderInputNullable{
+// MistralProviderInputAsProviderInput is a convenience function that returns MistralProviderInput wrapped in ProviderInput.
+func MistralProviderInputAsProviderInput(v *MistralProviderInput) *ProviderInput {
+	return &ProviderInput{
 		MistralProviderInput: v,
 	}
 }
 
-// VertexAIProviderInputAsProviderInputNullable is a convenience function that returns VertexAIProviderInput wrapped in ProviderInputNullable.
-func VertexAIProviderInputAsProviderInputNullable(v *VertexAIProviderInput) *ProviderInputNullable {
-	return &ProviderInputNullable{
+// VertexAIProviderInputAsProviderInput is a convenience function that returns VertexAIProviderInput wrapped in ProviderInput.
+func VertexAIProviderInputAsProviderInput(v *VertexAIProviderInput) *ProviderInput {
+	return &ProviderInput{
 		VertexAIProviderInput: v,
 	}
 }
 
 // Unmarshal JSON data into one or more of the pointers in the struct.
-func (dst *ProviderInputNullable) UnmarshalJSON(data []byte) error {
-	var err error
-	// this object is nullable so check if the payload is null or empty string
-	if string(data) == "" || string(data) == "{}" {
-		return nil
-	}
-
-	var jsonDict map[string]any
+func (dst *ProviderInput) UnmarshalJSON(data []byte) error {
+	var (
+		err      error
+		jsonDict map[string]any
+	)
 
 	_ = json.Unmarshal(data, &jsonDict)
 	if utils.HasKey(jsonDict, "azureDeployment") && utils.HasKey(jsonDict, "azureEndpoint") {
@@ -166,15 +163,15 @@ func (dst *ProviderInputNullable) UnmarshalJSON(data []byte) error {
 		return nil
 	}
 
-	return fmt.Errorf("data failed to match schemas in oneOf(ProviderInputNullable)")
+	return fmt.Errorf("data failed to match schemas in oneOf(ProviderInput)")
 }
 
 // Marshal data from the first non-nil pointers in the struct to JSON.
-func (src ProviderInputNullable) MarshalJSON() ([]byte, error) {
+func (src ProviderInput) MarshalJSON() ([]byte, error) {
 	if src.AnthropicProviderInput != nil {
 		serialized, err := json.Marshal(&src.AnthropicProviderInput)
 		if err != nil {
-			return nil, fmt.Errorf("failed to unmarshal one of AnthropicProviderInput of ProviderInputNullable: %w", err)
+			return nil, fmt.Errorf("failed to unmarshal one of AnthropicProviderInput of ProviderInput: %w", err)
 		}
 
 		return serialized, nil
@@ -183,7 +180,7 @@ func (src ProviderInputNullable) MarshalJSON() ([]byte, error) {
 	if src.AzureOpenAIProviderInput != nil {
 		serialized, err := json.Marshal(&src.AzureOpenAIProviderInput)
 		if err != nil {
-			return nil, fmt.Errorf("failed to unmarshal one of AzureOpenAIProviderInput of ProviderInputNullable: %w", err)
+			return nil, fmt.Errorf("failed to unmarshal one of AzureOpenAIProviderInput of ProviderInput: %w", err)
 		}
 
 		return serialized, nil
@@ -192,7 +189,7 @@ func (src ProviderInputNullable) MarshalJSON() ([]byte, error) {
 	if src.BaseProviderInput != nil {
 		serialized, err := json.Marshal(&src.BaseProviderInput)
 		if err != nil {
-			return nil, fmt.Errorf("failed to unmarshal one of BaseProviderInput of ProviderInputNullable: %w", err)
+			return nil, fmt.Errorf("failed to unmarshal one of BaseProviderInput of ProviderInput: %w", err)
 		}
 
 		return serialized, nil
@@ -201,7 +198,7 @@ func (src ProviderInputNullable) MarshalJSON() ([]byte, error) {
 	if src.MistralProviderInput != nil {
 		serialized, err := json.Marshal(&src.MistralProviderInput)
 		if err != nil {
-			return nil, fmt.Errorf("failed to unmarshal one of MistralProviderInput of ProviderInputNullable: %w", err)
+			return nil, fmt.Errorf("failed to unmarshal one of MistralProviderInput of ProviderInput: %w", err)
 		}
 
 		return serialized, nil
@@ -210,7 +207,7 @@ func (src ProviderInputNullable) MarshalJSON() ([]byte, error) {
 	if src.OpenAICompatibleProviderInput != nil {
 		serialized, err := json.Marshal(&src.OpenAICompatibleProviderInput)
 		if err != nil {
-			return nil, fmt.Errorf("failed to unmarshal one of OpenAICompatibleProviderInput of ProviderInputNullable: %w", err)
+			return nil, fmt.Errorf("failed to unmarshal one of OpenAICompatibleProviderInput of ProviderInput: %w", err)
 		}
 
 		return serialized, nil
@@ -219,7 +216,7 @@ func (src ProviderInputNullable) MarshalJSON() ([]byte, error) {
 	if src.OpenAIProviderInput != nil {
 		serialized, err := json.Marshal(&src.OpenAIProviderInput)
 		if err != nil {
-			return nil, fmt.Errorf("failed to unmarshal one of OpenAIProviderInput of ProviderInputNullable: %w", err)
+			return nil, fmt.Errorf("failed to unmarshal one of OpenAIProviderInput of ProviderInput: %w", err)
 		}
 
 		return serialized, nil
@@ -228,7 +225,7 @@ func (src ProviderInputNullable) MarshalJSON() ([]byte, error) {
 	if src.VertexAIProviderInput != nil {
 		serialized, err := json.Marshal(&src.VertexAIProviderInput)
 		if err != nil {
-			return nil, fmt.Errorf("failed to unmarshal one of VertexAIProviderInput of ProviderInputNullable: %w", err)
+			return nil, fmt.Errorf("failed to unmarshal one of VertexAIProviderInput of ProviderInput: %w", err)
 		}
 
 		return serialized, nil
@@ -237,7 +234,7 @@ func (src ProviderInputNullable) MarshalJSON() ([]byte, error) {
 	if src.XAIProviderInput != nil {
 		serialized, err := json.Marshal(&src.XAIProviderInput)
 		if err != nil {
-			return nil, fmt.Errorf("failed to unmarshal one of XAIProviderInput of ProviderInputNullable: %w", err)
+			return nil, fmt.Errorf("failed to unmarshal one of XAIProviderInput of ProviderInput: %w", err)
 		}
 
 		return serialized, nil
@@ -247,7 +244,7 @@ func (src ProviderInputNullable) MarshalJSON() ([]byte, error) {
 }
 
 // Get the actual instance.
-func (obj ProviderInputNullable) GetActualInstance() any {
+func (obj ProviderInput) GetActualInstance() any {
 	if obj.AnthropicProviderInput != nil {
 		return *obj.AnthropicProviderInput
 	}

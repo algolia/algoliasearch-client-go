@@ -9,15 +9,29 @@ import (
 // TaskResponse Response body for a completed task run.
 type TaskResponse struct {
 	Output map[string]any `json:"output"`
+	// Only for a decision task: the probability behind each output field. A number for a boolean field, and one number per option for a choice field.
+	Probabilities map[string]any `json:"probabilities,omitempty"`
+}
+
+type TaskResponseOption func(f *TaskResponse)
+
+func WithTaskResponseProbabilities(val map[string]any) TaskResponseOption {
+	return func(f *TaskResponse) {
+		f.Probabilities = val
+	}
 }
 
 // NewTaskResponse instantiates a new TaskResponse object
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
-func NewTaskResponse(output map[string]any) *TaskResponse {
+func NewTaskResponse(output map[string]any, opts ...TaskResponseOption) *TaskResponse {
 	this := &TaskResponse{}
+
 	this.Output = output
+	for _, opt := range opts {
+		opt(this)
+	}
 
 	return this
 }
@@ -55,9 +69,51 @@ func (o *TaskResponse) SetOutput(v map[string]any) *TaskResponse {
 	return o
 }
 
+// GetProbabilities returns the Probabilities field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *TaskResponse) GetProbabilities() map[string]any {
+	if o == nil {
+		var ret map[string]any
+
+		return ret
+	}
+
+	return o.Probabilities
+}
+
+// GetProbabilitiesOk returns a tuple with the Probabilities field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned.
+func (o *TaskResponse) GetProbabilitiesOk() (map[string]any, bool) {
+	if o == nil || o.Probabilities == nil {
+		return nil, false
+	}
+
+	return o.Probabilities, true
+}
+
+// HasProbabilities returns a boolean if a field has been set.
+func (o *TaskResponse) HasProbabilities() bool {
+	if o != nil && o.Probabilities != nil {
+		return true
+	}
+
+	return false
+}
+
+// SetProbabilities gets a reference to the given map[string]any and assigns it to the Probabilities field.
+func (o *TaskResponse) SetProbabilities(v map[string]any) *TaskResponse {
+	o.Probabilities = v
+
+	return o
+}
+
 func (o TaskResponse) MarshalJSON() ([]byte, error) {
 	toSerialize := map[string]any{}
+
 	toSerialize["output"] = o.Output
+	if o.Probabilities != nil {
+		toSerialize["probabilities"] = o.Probabilities
+	}
 
 	serialized, err := json.Marshal(toSerialize)
 	if err != nil {
@@ -70,6 +126,17 @@ func (o TaskResponse) MarshalJSON() ([]byte, error) {
 func (o TaskResponse) String() string {
 	out := ""
 	out += fmt.Sprintf("  output=%v\n", o.Output)
+	out += fmt.Sprintf("  probabilities=%v\n", o.Probabilities)
 
 	return fmt.Sprintf("TaskResponse {\n%s}", out)
+}
+
+// TaskResponseFieldDescriptions maps each field (by its JSON name) to its spec description, useful for displaying help for a field.
+var TaskResponseFieldDescriptions = map[string]string{
+	"probabilities": "Only for a decision task: the probability behind each output field. A number for a boolean field, and one number per option for a choice field.",
+}
+
+// FieldDescription returns the spec description for a field by its JSON name, or an empty string if the field has no description.
+func (o TaskResponse) FieldDescription(field string) string {
+	return TaskResponseFieldDescriptions[field]
 }

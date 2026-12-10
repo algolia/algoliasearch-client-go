@@ -4,27 +4,25 @@ package agentStudio
 import (
 	"encoding/json"
 	"fmt"
-
-	"github.com/algolia/algoliasearch-client-go/v4/algolia/utils"
 )
 
 // ProviderAuthenticationPatch struct for ProviderAuthenticationPatch.
 type ProviderAuthenticationPatch struct {
-	Name  utils.Nullable[string]                `json:"name,omitempty"`
-	Input utils.Nullable[ProviderInputNullable] `json:"input,omitempty"`
+	Name  *string        `json:"name,omitempty"`
+	Input *ProviderInput `json:"input,omitempty"`
 }
 
 type ProviderAuthenticationPatchOption func(f *ProviderAuthenticationPatch)
 
-func WithProviderAuthenticationPatchName(val utils.Nullable[string]) ProviderAuthenticationPatchOption {
+func WithProviderAuthenticationPatchName(val string) ProviderAuthenticationPatchOption {
 	return func(f *ProviderAuthenticationPatch) {
-		f.Name = val
+		f.Name = &val
 	}
 }
 
-func WithProviderAuthenticationPatchInput(val utils.Nullable[ProviderInputNullable]) ProviderAuthenticationPatchOption {
+func WithProviderAuthenticationPatchInput(val ProviderInput) ProviderAuthenticationPatchOption {
 	return func(f *ProviderAuthenticationPatch) {
-		f.Input = val
+		f.Input = &val
 	}
 }
 
@@ -46,110 +44,88 @@ func NewEmptyProviderAuthenticationPatch() *ProviderAuthenticationPatch {
 	return &ProviderAuthenticationPatch{}
 }
 
-// GetName returns the Name field value if set, zero value otherwise (both if not set or set to explicit null).
+// GetName returns the Name field value if set, zero value otherwise.
 func (o *ProviderAuthenticationPatch) GetName() string {
-	if o == nil || o.Name.Get() == nil {
+	if o == nil || o.Name == nil {
 		var ret string
 
 		return ret
 	}
 
-	return *o.Name.Get()
+	return *o.Name
 }
 
 // GetNameOk returns a tuple with the Name field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned.
 func (o *ProviderAuthenticationPatch) GetNameOk() (*string, bool) {
-	if o == nil {
+	if o == nil || o.Name == nil {
 		return nil, false
 	}
 
-	return o.Name.Get(), o.Name.IsSet()
+	return o.Name, true
 }
 
 // HasName returns a boolean if a field has been set.
 func (o *ProviderAuthenticationPatch) HasName() bool {
-	if o != nil && o.Name.IsSet() {
+	if o != nil && o.Name != nil {
 		return true
 	}
 
 	return false
 }
 
-// SetName gets a reference to the given utils.Nullable[string] and assigns it to the Name field.
+// SetName gets a reference to the given string and assigns it to the Name field.
 func (o *ProviderAuthenticationPatch) SetName(v string) *ProviderAuthenticationPatch {
-	o.Name.Set(&v)
+	o.Name = &v
 
 	return o
 }
 
-// SetNameNil sets the value for Name to be an explicit nil.
-func (o *ProviderAuthenticationPatch) SetNameNil() {
-	o.Name.Set(nil)
-}
-
-// UnsetName ensures that no value is present for Name, not even an explicit nil.
-func (o *ProviderAuthenticationPatch) UnsetName() {
-	o.Name.Unset()
-}
-
-// GetInput returns the Input field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *ProviderAuthenticationPatch) GetInput() ProviderInputNullable {
-	if o == nil || o.Input.Get() == nil {
-		var ret ProviderInputNullable
+// GetInput returns the Input field value if set, zero value otherwise.
+func (o *ProviderAuthenticationPatch) GetInput() ProviderInput {
+	if o == nil || o.Input == nil {
+		var ret ProviderInput
 
 		return ret
 	}
 
-	return *o.Input.Get()
+	return *o.Input
 }
 
 // GetInputOk returns a tuple with the Input field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned.
-func (o *ProviderAuthenticationPatch) GetInputOk() (*ProviderInputNullable, bool) {
-	if o == nil {
+func (o *ProviderAuthenticationPatch) GetInputOk() (*ProviderInput, bool) {
+	if o == nil || o.Input == nil {
 		return nil, false
 	}
 
-	return o.Input.Get(), o.Input.IsSet()
+	return o.Input, true
 }
 
 // HasInput returns a boolean if a field has been set.
 func (o *ProviderAuthenticationPatch) HasInput() bool {
-	if o != nil && o.Input.IsSet() {
+	if o != nil && o.Input != nil {
 		return true
 	}
 
 	return false
 }
 
-// SetInput gets a reference to the given utils.Nullable[ProviderInputNullable] and assigns it to the Input field.
-func (o *ProviderAuthenticationPatch) SetInput(v *ProviderInputNullable) *ProviderAuthenticationPatch {
-	o.Input.Set(v)
+// SetInput gets a reference to the given ProviderInput and assigns it to the Input field.
+func (o *ProviderAuthenticationPatch) SetInput(v *ProviderInput) *ProviderAuthenticationPatch {
+	o.Input = v
 
 	return o
 }
 
-// SetInputNil sets the value for Input to be an explicit nil.
-func (o *ProviderAuthenticationPatch) SetInputNil() {
-	o.Input.Set(nil)
-}
-
-// UnsetInput ensures that no value is present for Input, not even an explicit nil.
-func (o *ProviderAuthenticationPatch) UnsetInput() {
-	o.Input.Unset()
-}
-
 func (o ProviderAuthenticationPatch) MarshalJSON() ([]byte, error) {
 	toSerialize := map[string]any{}
-	if o.Name.IsSet() {
-		toSerialize["name"] = o.Name.Get()
+	if o.Name != nil {
+		toSerialize["name"] = o.Name
 	}
 
-	if o.Input.IsSet() {
-		toSerialize["input"] = o.Input.Get()
+	if o.Input != nil {
+		toSerialize["input"] = o.Input
 	}
 
 	serialized, err := json.Marshal(toSerialize)
