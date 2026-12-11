@@ -26,6 +26,13 @@ type RecommendedForYouQueryParameters struct {
 	ClickAnalytics *bool `json:"clickAnalytics,omitempty"`
 	// Tags to apply to the query for [segmenting analytics data](https://www.algolia.com/doc/guides/search-analytics/guides/segments).
 	AnalyticsTags []string `json:"analyticsTags,omitempty"`
+	// Whether to enable rules.
+	EnableRules *bool `json:"enableRules,omitempty"`
+	// Assigns a rule context to the search query. [Rule contexts](https://www.algolia.com/doc/guides/managing-results/rules/rules-overview/how-to/customize-search-results-by-platform/#assign-context) are strings that you can use to trigger matching rules.
+	// Example: ["mobile"]
+	RuleContexts []string `json:"ruleContexts,omitempty"`
+	// Whether the search response should include detailed ranking information.
+	GetRankingInfo *bool `json:"getRankingInfo,omitempty"`
 }
 
 type RecommendedForYouQueryParametersOption func(f *RecommendedForYouQueryParameters)
@@ -75,6 +82,24 @@ func WithRecommendedForYouQueryParametersClickAnalytics(val bool) RecommendedFor
 func WithRecommendedForYouQueryParametersAnalyticsTags(val []string) RecommendedForYouQueryParametersOption {
 	return func(f *RecommendedForYouQueryParameters) {
 		f.AnalyticsTags = val
+	}
+}
+
+func WithRecommendedForYouQueryParametersEnableRules(val bool) RecommendedForYouQueryParametersOption {
+	return func(f *RecommendedForYouQueryParameters) {
+		f.EnableRules = &val
+	}
+}
+
+func WithRecommendedForYouQueryParametersRuleContexts(val []string) RecommendedForYouQueryParametersOption {
+	return func(f *RecommendedForYouQueryParameters) {
+		f.RuleContexts = val
+	}
+}
+
+func WithRecommendedForYouQueryParametersGetRankingInfo(val bool) RecommendedForYouQueryParametersOption {
+	return func(f *RecommendedForYouQueryParameters) {
+		f.GetRankingInfo = &val
 	}
 }
 
@@ -422,6 +447,117 @@ func (o *RecommendedForYouQueryParameters) SetAnalyticsTags(v []string) *Recomme
 	return o
 }
 
+// GetEnableRules returns the EnableRules field value if set, zero value otherwise.
+func (o *RecommendedForYouQueryParameters) GetEnableRules() bool {
+	if o == nil || o.EnableRules == nil {
+		var ret bool
+
+		return ret
+	}
+
+	return *o.EnableRules
+}
+
+// GetEnableRulesOk returns a tuple with the EnableRules field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *RecommendedForYouQueryParameters) GetEnableRulesOk() (*bool, bool) {
+	if o == nil || o.EnableRules == nil {
+		return nil, false
+	}
+
+	return o.EnableRules, true
+}
+
+// HasEnableRules returns a boolean if a field has been set.
+func (o *RecommendedForYouQueryParameters) HasEnableRules() bool {
+	if o != nil && o.EnableRules != nil {
+		return true
+	}
+
+	return false
+}
+
+// SetEnableRules gets a reference to the given bool and assigns it to the EnableRules field.
+func (o *RecommendedForYouQueryParameters) SetEnableRules(v bool) *RecommendedForYouQueryParameters {
+	o.EnableRules = &v
+
+	return o
+}
+
+// GetRuleContexts returns the RuleContexts field value if set, zero value otherwise.
+func (o *RecommendedForYouQueryParameters) GetRuleContexts() []string {
+	if o == nil || o.RuleContexts == nil {
+		var ret []string
+
+		return ret
+	}
+
+	return o.RuleContexts
+}
+
+// GetRuleContextsOk returns a tuple with the RuleContexts field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *RecommendedForYouQueryParameters) GetRuleContextsOk() ([]string, bool) {
+	if o == nil || o.RuleContexts == nil {
+		return nil, false
+	}
+
+	return o.RuleContexts, true
+}
+
+// HasRuleContexts returns a boolean if a field has been set.
+func (o *RecommendedForYouQueryParameters) HasRuleContexts() bool {
+	if o != nil && o.RuleContexts != nil {
+		return true
+	}
+
+	return false
+}
+
+// SetRuleContexts gets a reference to the given []string and assigns it to the RuleContexts field.
+func (o *RecommendedForYouQueryParameters) SetRuleContexts(v []string) *RecommendedForYouQueryParameters {
+	o.RuleContexts = v
+
+	return o
+}
+
+// GetGetRankingInfo returns the GetRankingInfo field value if set, zero value otherwise.
+func (o *RecommendedForYouQueryParameters) GetGetRankingInfo() bool {
+	if o == nil || o.GetRankingInfo == nil {
+		var ret bool
+
+		return ret
+	}
+
+	return *o.GetRankingInfo
+}
+
+// GetGetRankingInfoOk returns a tuple with the GetRankingInfo field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *RecommendedForYouQueryParameters) GetGetRankingInfoOk() (*bool, bool) {
+	if o == nil || o.GetRankingInfo == nil {
+		return nil, false
+	}
+
+	return o.GetRankingInfo, true
+}
+
+// HasGetRankingInfo returns a boolean if a field has been set.
+func (o *RecommendedForYouQueryParameters) HasGetRankingInfo() bool {
+	if o != nil && o.GetRankingInfo != nil {
+		return true
+	}
+
+	return false
+}
+
+// SetGetRankingInfo gets a reference to the given bool and assigns it to the GetRankingInfo field.
+func (o *RecommendedForYouQueryParameters) SetGetRankingInfo(v bool) *RecommendedForYouQueryParameters {
+	o.GetRankingInfo = &v
+
+	return o
+}
+
 func (o RecommendedForYouQueryParameters) MarshalJSON() ([]byte, error) {
 	toSerialize := map[string]any{}
 
@@ -458,6 +594,18 @@ func (o RecommendedForYouQueryParameters) MarshalJSON() ([]byte, error) {
 		toSerialize["analyticsTags"] = o.AnalyticsTags
 	}
 
+	if o.EnableRules != nil {
+		toSerialize["enableRules"] = o.EnableRules
+	}
+
+	if o.RuleContexts != nil {
+		toSerialize["ruleContexts"] = o.RuleContexts
+	}
+
+	if o.GetRankingInfo != nil {
+		toSerialize["getRankingInfo"] = o.GetRankingInfo
+	}
+
 	serialized, err := json.Marshal(toSerialize)
 	if err != nil {
 		return nil, fmt.Errorf("failed to marshal RecommendedForYouQueryParameters: %w", err)
@@ -477,6 +625,9 @@ func (o RecommendedForYouQueryParameters) String() string {
 	out += fmt.Sprintf("  analytics=%v\n", o.Analytics)
 	out += fmt.Sprintf("  clickAnalytics=%v\n", o.ClickAnalytics)
 	out += fmt.Sprintf("  analyticsTags=%v\n", o.AnalyticsTags)
+	out += fmt.Sprintf("  enableRules=%v\n", o.EnableRules)
+	out += fmt.Sprintf("  ruleContexts=%v\n", o.RuleContexts)
+	out += fmt.Sprintf("  getRankingInfo=%v\n", o.GetRankingInfo)
 
 	return fmt.Sprintf("RecommendedForYouQueryParameters {\n%s}", out)
 }
@@ -486,6 +637,7 @@ var RecommendedForYouQueryParametersFieldExamples = map[string]string{
 	"userToken":            "test-user-123",
 	"filters":              "(category:Book OR category:Ebook) AND _tags:published",
 	"attributesToRetrieve": "[\"author\",\"title\",\"content\"]",
+	"ruleContexts":         "[\"mobile\"]",
 }
 
 // FieldExample returns the spec example for a field by its JSON name, or an empty string if the field has no example.
@@ -504,6 +656,9 @@ var RecommendedForYouQueryParametersFieldDescriptions = map[string]string{
 	"analytics":            "Whether this search will be included in Analytics.",
 	"clickAnalytics":       "Whether to include a `queryID` attribute in the response.\nThe query ID is a unique identifier for a search query and is required for tracking [click and conversion events](https://www.algolia.com/doc/guides/sending-events/getting-started).\n",
 	"analyticsTags":        "Tags to apply to the query for [segmenting analytics data](https://www.algolia.com/doc/guides/search-analytics/guides/segments).",
+	"enableRules":          "Whether to enable rules.",
+	"ruleContexts":         "Assigns a rule context to the search query.\n[Rule contexts](https://www.algolia.com/doc/guides/managing-results/rules/rules-overview/how-to/customize-search-results-by-platform/#assign-context) are strings that you can use to trigger matching rules.\n",
+	"getRankingInfo":       "Whether the search response should include detailed ranking information.",
 }
 
 // FieldDescription returns the spec description for a field by its JSON name, or an empty string if the field has no description.
