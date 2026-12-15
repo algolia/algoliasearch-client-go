@@ -317,7 +317,7 @@ var CompositionFieldDescriptions = map[string]string{
 	"objectID":        "Composition unique identifier.",
 	"name":            "Composition name.",
 	"description":     "Composition description.",
-	"behavior":        "An object containing either an `injection` or `multifeed` behavior schema, but not both.",
+	"behavior":        "An object containing exactly one `injection`, `multifeed`, or `passthrough` behavior schema.",
 	"sortingStrategy": "A mapping of sorting labels to the indices (or replicas) that implement those sorting rules. When the composition is run, the API ignores a sorting index that is unrelated to the targeted indices. The response reports it in the `errors` field.\nEach key is the label your frontend sends at runtime (for example, \"Price (asc)\"), and each value is the name of the index that should be queried when that label is selected.\n\nWhen a request includes a \"sortBy\" parameter, the platform looks up the corresponding index in this mapping and uses it to execute the query. The main targeted index is replaced\nwith the sorting strategy index it is mapped to.\n\nUp to 20 sorting strategies can be defined.\n",
 	"_metadata":       "Read-only information computed from the composition definition. Returned when retrieving or listing compositions, and ignored in write requests.",
 }

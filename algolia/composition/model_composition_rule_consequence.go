@@ -76,7 +76,7 @@ func (o CompositionRuleConsequence) String() string {
 
 // CompositionRuleConsequenceFieldDescriptions maps each field (by its JSON name) to its spec description, useful for displaying help for a field.
 var CompositionRuleConsequenceFieldDescriptions = map[string]string{
-	"behavior": "An object containing either an `injection` or `multifeed` behavior schema, but not both.",
+	"behavior": "An object containing exactly one `injection`, `multifeed`, or `passthrough` behavior schema.",
 }
 
 // FieldDescription returns the spec description for a field by its JSON name, or an empty string if the field has no description.

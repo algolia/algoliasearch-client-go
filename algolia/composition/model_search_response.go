@@ -9,8 +9,8 @@ import (
 // SearchResponse struct for SearchResponse.
 type SearchResponse struct {
 	Compositions *CompositionsSearchResponse `json:"compositions,omitempty"`
-	// Search results.
-	Results []SearchResultsItem `json:"results"`
+	// Search result sets or provider payloads, in feed order.
+	Results []FeedResult `json:"results"`
 	// Non-critical errors encountered while processing the request that may have affected the returned results (for example, an external provider failure that fell back to another result set).
 	Errors               []ProcessingError `json:"errors,omitempty"`
 	AdditionalProperties map[string]any    `json:"-"`
@@ -34,7 +34,7 @@ func WithSearchResponseErrors(val []ProcessingError) SearchResponseOption {
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed.
-func NewSearchResponse(results []SearchResultsItem, opts ...SearchResponseOption) *SearchResponse {
+func NewSearchResponse(results []FeedResult, opts ...SearchResponseOption) *SearchResponse {
 	this := &SearchResponse{}
 
 	this.Results = results
@@ -88,9 +88,9 @@ func (o *SearchResponse) SetCompositions(v *CompositionsSearchResponse) *SearchR
 }
 
 // GetResults returns the Results field value.
-func (o *SearchResponse) GetResults() []SearchResultsItem {
+func (o *SearchResponse) GetResults() []FeedResult {
 	if o == nil {
-		var ret []SearchResultsItem
+		var ret []FeedResult
 
 		return ret
 	}
@@ -100,7 +100,7 @@ func (o *SearchResponse) GetResults() []SearchResultsItem {
 
 // GetResultsOk returns a tuple with the Results field value
 // and a boolean to check if the value has been set.
-func (o *SearchResponse) GetResultsOk() ([]SearchResultsItem, bool) {
+func (o *SearchResponse) GetResultsOk() ([]FeedResult, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -109,7 +109,7 @@ func (o *SearchResponse) GetResultsOk() ([]SearchResultsItem, bool) {
 }
 
 // SetResults sets field value.
-func (o *SearchResponse) SetResults(v []SearchResultsItem) *SearchResponse {
+func (o *SearchResponse) SetResults(v []FeedResult) *SearchResponse {
 	o.Results = v
 
 	return o
@@ -250,7 +250,7 @@ func (o SearchResponse) String() string {
 // SearchResponseFieldDescriptions maps each field (by its JSON name) to its spec description, useful for displaying help for a field.
 var SearchResponseFieldDescriptions = map[string]string{
 	"compositions": "Information about the compositions processed by the run request. Only present when `getRankingInfo` is `true`.",
-	"results":      "Search results.",
+	"results":      "Search result sets or provider payloads, in feed order.",
 	"errors":       "Non-critical errors encountered while processing the request that may have affected the returned results (for example, an external provider failure that fell back to another result set).",
 }
 

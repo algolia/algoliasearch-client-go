@@ -8,10 +8,11 @@ import (
 	"github.com/algolia/algoliasearch-client-go/v4/algolia/utils"
 )
 
-// CompositionBehavior - An object containing either an `injection` or `multifeed` behavior schema, but not both.
+// CompositionBehavior - An object containing exactly one `injection`, `multifeed`, or `passthrough` behavior schema.
 type CompositionBehavior struct {
-	CompositionInjectionBehavior *CompositionInjectionBehavior
-	CompositionMultifeedBehavior *CompositionMultifeedBehavior
+	CompositionInjectionBehavior   *CompositionInjectionBehavior
+	CompositionMultifeedBehavior   *CompositionMultifeedBehavior
+	CompositionPassthroughBehavior *CompositionPassthroughBehavior
 }
 
 // CompositionInjectionBehaviorAsCompositionBehavior is a convenience function that returns CompositionInjectionBehavior wrapped in CompositionBehavior.
@@ -25,6 +26,13 @@ func CompositionInjectionBehaviorAsCompositionBehavior(v *CompositionInjectionBe
 func CompositionMultifeedBehaviorAsCompositionBehavior(v *CompositionMultifeedBehavior) *CompositionBehavior {
 	return &CompositionBehavior{
 		CompositionMultifeedBehavior: v,
+	}
+}
+
+// CompositionPassthroughBehaviorAsCompositionBehavior is a convenience function that returns CompositionPassthroughBehavior wrapped in CompositionBehavior.
+func CompositionPassthroughBehaviorAsCompositionBehavior(v *CompositionPassthroughBehavior) *CompositionBehavior {
+	return &CompositionBehavior{
+		CompositionPassthroughBehavior: v,
 	}
 }
 
@@ -52,12 +60,24 @@ func (dst *CompositionBehavior) UnmarshalJSON(data []byte) error {
 		}
 	}
 
+	if utils.HasKey(jsonDict, "passthrough") {
+		// try to unmarshal data into CompositionPassthroughBehavior
+		err = json.Unmarshal(data, &dst.CompositionPassthroughBehavior)
+		if err != nil {
+			dst.CompositionPassthroughBehavior = nil
+		}
+	}
+
 	// check if at least one type was successfully unmarshaled
 	if dst.CompositionInjectionBehavior != nil {
 		return nil
 	}
 
 	if dst.CompositionMultifeedBehavior != nil {
+		return nil
+	}
+
+	if dst.CompositionPassthroughBehavior != nil {
 		return nil
 	}
 
@@ -84,6 +104,15 @@ func (src CompositionBehavior) MarshalJSON() ([]byte, error) {
 		return serialized, nil
 	}
 
+	if src.CompositionPassthroughBehavior != nil {
+		serialized, err := json.Marshal(&src.CompositionPassthroughBehavior)
+		if err != nil {
+			return nil, fmt.Errorf("failed to unmarshal one of CompositionPassthroughBehavior of CompositionBehavior: %w", err)
+		}
+
+		return serialized, nil
+	}
+
 	return nil, nil // no data in oneOf schemas
 }
 
@@ -95,6 +124,10 @@ func (obj CompositionBehavior) GetActualInstance() any {
 
 	if obj.CompositionMultifeedBehavior != nil {
 		return *obj.CompositionMultifeedBehavior
+	}
+
+	if obj.CompositionPassthroughBehavior != nil {
+		return *obj.CompositionPassthroughBehavior
 	}
 
 	// all schemas are nil
