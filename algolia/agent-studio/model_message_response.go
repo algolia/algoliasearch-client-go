@@ -10,23 +10,24 @@ import (
 
 // MessageResponse Response model for a message.
 type MessageResponse struct {
-	Id                 string                           `json:"id"`
-	ConversationId     string                           `json:"conversationId"`
-	Role               MessageRole                      `json:"role"`
-	Parts              []MessagePart                    `json:"parts"`
-	CreatedAt          string                           `json:"createdAt"`
-	UpdatedAt          string                           `json:"updatedAt"`
-	Model              utils.Nullable[string]           `json:"model,omitempty"`
-	InputTokens        utils.Nullable[int32]            `json:"inputTokens,omitempty"`
-	OutputTokens       utils.Nullable[int32]            `json:"outputTokens,omitempty"`
-	ReasoningTokens    utils.Nullable[int32]            `json:"reasoningTokens,omitempty"`
-	InputTokenDetails  map[string]int32                 `json:"inputTokenDetails,omitempty"`
-	OutputTokenDetails map[string]int32                 `json:"outputTokenDetails,omitempty"`
-	IsCacheHit         utils.Nullable[bool]             `json:"isCacheHit,omitempty"`
-	TurnContext        map[string]any                   `json:"turnContext,omitempty"`
-	Events             []MessageEvent                   `json:"events,omitempty"`
-	Guardrail          utils.Nullable[GuardrailOutcome] `json:"guardrail,omitempty"`
-	Metadata           map[string]any                   `json:"metadata,omitempty"`
+	Id                 string                                 `json:"id"`
+	ConversationId     string                                 `json:"conversationId"`
+	Role               MessageRole                            `json:"role"`
+	Parts              []MessagePart                          `json:"parts"`
+	CreatedAt          string                                 `json:"createdAt"`
+	UpdatedAt          string                                 `json:"updatedAt"`
+	Model              utils.Nullable[string]                 `json:"model,omitempty"`
+	InputTokens        utils.Nullable[int32]                  `json:"inputTokens,omitempty"`
+	OutputTokens       utils.Nullable[int32]                  `json:"outputTokens,omitempty"`
+	ReasoningTokens    utils.Nullable[int32]                  `json:"reasoningTokens,omitempty"`
+	InputTokenDetails  map[string]int32                       `json:"inputTokenDetails,omitempty"`
+	OutputTokenDetails map[string]int32                       `json:"outputTokenDetails,omitempty"`
+	IsCacheHit         utils.Nullable[bool]                   `json:"isCacheHit,omitempty"`
+	TurnContext        map[string]any                         `json:"turnContext,omitempty"`
+	Events             []MessageEvent                         `json:"events,omitempty"`
+	Guardrail          utils.Nullable[GuardrailOutcome]       `json:"guardrail,omitempty"`
+	Metadata           map[string]any                         `json:"metadata,omitempty"`
+	PromptShortcut     utils.Nullable[PromptShortcutResponse] `json:"promptShortcut,omitempty"`
 }
 
 type MessageResponseOption func(f *MessageResponse)
@@ -94,6 +95,12 @@ func WithMessageResponseGuardrail(val utils.Nullable[GuardrailOutcome]) MessageR
 func WithMessageResponseMetadata(val map[string]any) MessageResponseOption {
 	return func(f *MessageResponse) {
 		f.Metadata = val
+	}
+}
+
+func WithMessageResponsePromptShortcut(val utils.Nullable[PromptShortcutResponse]) MessageResponseOption {
+	return func(f *MessageResponse) {
+		f.PromptShortcut = val
 	}
 }
 
@@ -775,6 +782,54 @@ func (o *MessageResponse) SetMetadata(v map[string]any) *MessageResponse {
 	return o
 }
 
+// GetPromptShortcut returns the PromptShortcut field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *MessageResponse) GetPromptShortcut() PromptShortcutResponse {
+	if o == nil || o.PromptShortcut.Get() == nil {
+		var ret PromptShortcutResponse
+
+		return ret
+	}
+
+	return *o.PromptShortcut.Get()
+}
+
+// GetPromptShortcutOk returns a tuple with the PromptShortcut field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned.
+func (o *MessageResponse) GetPromptShortcutOk() (*PromptShortcutResponse, bool) {
+	if o == nil {
+		return nil, false
+	}
+
+	return o.PromptShortcut.Get(), o.PromptShortcut.IsSet()
+}
+
+// HasPromptShortcut returns a boolean if a field has been set.
+func (o *MessageResponse) HasPromptShortcut() bool {
+	if o != nil && o.PromptShortcut.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetPromptShortcut gets a reference to the given utils.Nullable[PromptShortcutResponse] and assigns it to the PromptShortcut field.
+func (o *MessageResponse) SetPromptShortcut(v *PromptShortcutResponse) *MessageResponse {
+	o.PromptShortcut.Set(v)
+
+	return o
+}
+
+// SetPromptShortcutNil sets the value for PromptShortcut to be an explicit nil.
+func (o *MessageResponse) SetPromptShortcutNil() {
+	o.PromptShortcut.Set(nil)
+}
+
+// UnsetPromptShortcut ensures that no value is present for PromptShortcut, not even an explicit nil.
+func (o *MessageResponse) UnsetPromptShortcut() {
+	o.PromptShortcut.Unset()
+}
+
 func (o MessageResponse) MarshalJSON() ([]byte, error) {
 	toSerialize := map[string]any{}
 	toSerialize["id"] = o.Id
@@ -828,6 +883,10 @@ func (o MessageResponse) MarshalJSON() ([]byte, error) {
 		toSerialize["metadata"] = o.Metadata
 	}
 
+	if o.PromptShortcut.IsSet() {
+		toSerialize["promptShortcut"] = o.PromptShortcut.Get()
+	}
+
 	serialized, err := json.Marshal(toSerialize)
 	if err != nil {
 		return nil, fmt.Errorf("failed to marshal MessageResponse: %w", err)
@@ -855,14 +914,16 @@ func (o MessageResponse) String() string {
 	out += fmt.Sprintf("  events=%v\n", o.Events)
 	out += fmt.Sprintf("  guardrail=%v\n", o.Guardrail)
 	out += fmt.Sprintf("  metadata=%v\n", o.Metadata)
+	out += fmt.Sprintf("  promptShortcut=%v\n", o.PromptShortcut)
 
 	return fmt.Sprintf("MessageResponse {\n%s}", out)
 }
 
 // MessageResponseFieldDescriptions maps each field (by its JSON name) to its spec description, useful for displaying help for a field.
 var MessageResponseFieldDescriptions = map[string]string{
-	"role":      "Role of a message in the conversation.",
-	"guardrail": "Minimal record of a guardrail decision, persisted on a blocked assistant message.\n\nPresent only when a guardrail blocks a turn (the persisted parts are then just the\nfallback text); ``null`` on ordinary messages. Lets a blocked turn be told apart from a\nshort reply using conversation data alone.",
+	"role":           "Role of a message in the conversation.",
+	"guardrail":      "Minimal record of a guardrail decision, persisted on a blocked assistant message.\n\nPresent only when a guardrail blocks a turn (the persisted parts are then just the\nfallback text); ``null`` on ordinary messages. Lets a blocked turn be told apart from a\nshort reply using conversation data alone.",
+	"promptShortcut": "A generic prompt shortcut as a user message ran it.",
 }
 
 // FieldDescription returns the spec description for a field by its JSON name, or an empty string if the field has no description.

@@ -3511,15 +3511,26 @@ func (r *ApiExportConversationsRequest) UnmarshalJSON(b []byte) error {
 		}
 	}
 
+	if v, ok := req["xAlgoliaSecureUserToken"]; ok {
+		err = json.Unmarshal(v, &r.xAlgoliaSecureUserToken)
+		if err != nil {
+			err = json.Unmarshal(b, &r.xAlgoliaSecureUserToken)
+			if err != nil {
+				return fmt.Errorf("cannot unmarshal xAlgoliaSecureUserToken: %w", err)
+			}
+		}
+	}
+
 	return nil
 }
 
 // ApiExportConversationsRequest represents the request with all the parameters for the API call.
 type ApiExportConversationsRequest struct {
-	agentId   string
-	startDate *string
-	endDate   *string
-	ephemeral *bool
+	agentId                 string
+	startDate               *string
+	endDate                 *string
+	ephemeral               *bool
+	xAlgoliaSecureUserToken *string
 }
 
 // NewApiExportConversationsRequest creates an instance of the ApiExportConversationsRequest to be used for the API call.
@@ -3550,6 +3561,13 @@ func (r ApiExportConversationsRequest) WithEphemeral(ephemeral bool) ApiExportCo
 	return r
 }
 
+// WithXAlgoliaSecureUserToken adds the xAlgoliaSecureUserToken to the ApiExportConversationsRequest and returns the request for chaining.
+func (r ApiExportConversationsRequest) WithXAlgoliaSecureUserToken(xAlgoliaSecureUserToken string) ApiExportConversationsRequest {
+	r.xAlgoliaSecureUserToken = &xAlgoliaSecureUserToken
+
+	return r
+}
+
 /*
 ExportConversations calls the API and returns the raw response from it.
 
@@ -3563,6 +3581,7 @@ ExportConversations calls the API and returns the raw response from it.
 	  @param startDate string - Filter conversations created after this date (format: YYYY-MM-DD).
 	  @param endDate string - Filter conversations created before this date (format: YYYY-MM-DD).
 	  @param ephemeral bool - Filter by ephemeral (not retained) conversations; omit to include both.
+	  @param xAlgoliaSecureUserToken string - The X-Algolia-Secure-User-Token.
 	@param opts ...RequestOption - Optional parameters for the API call
 	@return *http.Response - The raw response from the API
 	@return []byte - The raw response body from the API
@@ -3594,6 +3613,10 @@ func (c *APIClient) ExportConversationsWithHTTPInfo(r ApiExportConversationsRequ
 		conf.queryParams.Set("ephemeral", utils.QueryParameterToString(*r.ephemeral))
 	}
 
+	if !utils.IsNilOrEmpty(r.xAlgoliaSecureUserToken) {
+		conf.headerParams["X-Algolia-Secure-User-Token"] = utils.ParameterToString(*r.xAlgoliaSecureUserToken)
+	}
+
 	// optional params if any
 	for _, opt := range opts {
 		opt.apply(&conf)
@@ -3623,6 +3646,7 @@ Request can be constructed by NewApiExportConversationsRequest with parameters b
 	@param startDate string - Filter conversations created after this date (format: YYYY-MM-DD).
 	@param endDate string - Filter conversations created before this date (format: YYYY-MM-DD).
 	@param ephemeral bool - Filter by ephemeral (not retained) conversations; omit to include both.
+	@param xAlgoliaSecureUserToken string - The X-Algolia-Secure-User-Token.
 	@return []ConversationFullResponse
 */
 func (c *APIClient) ExportConversations(r ApiExportConversationsRequest, opts ...RequestOption) ([]ConversationFullResponse, error) {
